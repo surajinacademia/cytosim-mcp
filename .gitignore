@@ -1,0 +1,14 @@
+.runtime/
+.venv/
+.scratch/
+runs/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+.DS_Store
+.mcp.json
+.codex/
