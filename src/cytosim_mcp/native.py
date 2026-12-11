@@ -1,24 +1,27 @@
 """Prepare and execute literal Cytosim object declarations with managed native outputs."""
 
-import fcntl
-import hashlib
 import math
 import os
 import re
 import resource
 import subprocess
 import sys
-from datetime import UTC, datetime
 from decimal import Decimal
 from functools import cached_property
 from importlib.metadata import distribution
 from pathlib import Path
 from typing import Literal, Self
-from uuid import uuid4
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from .workflow import _engine, _manifest, _render_lock, _save
+from .workflow import (
+    _engine,
+    _execute_once,
+    _prepare_run,
+    _record_engine,
+    _render_lock,
+    _sim_arguments,
+)
 
 # This is the set/new subset accepted for execution. Discovery also covers engine
 # features outside this subset, including constructs that can read files or run scripts.
@@ -363,20 +366,7 @@ repeat {round(spec.duration_s / spec.sample_interval_s)} {{
 
 
 def prepare_native(root: Path, spec: NativeSpec) -> dict:
-    config = native_config(spec)
-    directory = root / uuid4().hex
-    directory.mkdir(parents=True, mode=0o700)
-    (directory / "config.cym").write_bytes(config.encode())
-    manifest = {
-        "kind": "native",
-        "run_id": directory.name,
-        "state": "prepared",
-        "created_utc": datetime.now(UTC).isoformat(),
-        "model": spec.model_dump(),
-        "config_sha256": hashlib.sha256(config.encode()).hexdigest(),
-    }
-    _save(directory, manifest)
-    return {**manifest, "directory": str(directory), "config": config}
+    return _prepare_run(root, spec, native_config(spec), native=True)
 
 
 def _binary(dimension: int) -> tuple[Path, str]:
@@ -402,7 +392,7 @@ def _child(dimension: int, seed: int) -> None:
         cap = min([maximum, *(v for v in (soft, hard) if v != resource.RLIM_INFINITY)])
         resource.setrlimit(kind, (cap, cap))
     exe, _ = _binary(dimension)
-    os.execv(exe, [str(exe), f"random_seed={seed}", "config.cym"])
+    os.execv(exe, [str(exe), *_sim_arguments(seed)])
 
 
 def _diagnostic(directory: Path) -> str:
@@ -424,99 +414,59 @@ def _diagnostic(directory: Path) -> str:
 
 
 def execute_native(directory: Path) -> dict:
-    """Execute a prepared native model once, persisting validation failures and artifacts."""
-    with (directory / ".lock").open("a") as lock:
-        try:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError:
-            return _manifest(directory)
-        state = _manifest(directory)
-        if state.get("kind") != "native":
-            raise ValueError("Expected a native model run ID.")
-        if state["state"] == "running":
-            state.update(state="failed", error="Run interrupted. Prepare a new run to retry.")
-            _save(directory, state)
-        if state["state"] != "prepared":
-            return state
-        state.update(state="running", started_utc=datetime.now(UTC).isoformat())
-        _save(directory, state)
-        try:
-            spec = NativeSpec.model_validate(state["model"])
-            config = native_config(spec).encode()
-            if (directory / "config.cym").is_symlink() or (
-                directory / "config.cym"
-            ).read_bytes() != config:
-                raise ValueError("Prepared configuration changed. Prepare a new run.")
-            if any(
-                p.name not in {"config.cym", "manifest.json", ".lock"} for p in directory.iterdir()
-            ):
-                raise ValueError(
-                    "Prepared directory contains unexpected files. Prepare a new run."
-                )
-            exe, version = _binary(spec.dimension)
-            info = subprocess.run(
-                [exe, "info"],
-                cwd=directory,
-                capture_output=True,
-                text=True,
-                check=True,
-                timeout=10,
-            )
-            state["engine"] = {
-                "name": "Cytosim",
-                "package_version": version,
-                "build": (info.stdout + info.stderr).strip(),
-                "binary_sha256": hashlib.sha256(exe.read_bytes()).hexdigest(),
-                "command": [exe.name, f"random_seed={spec.seed}", "config.cym"],
-            }
-            _save(directory, state)
-            with (
-                (directory / "stdout.log").open("xb") as out,
-                (directory / "stderr.log").open("xb") as err,
-            ):
-                result = subprocess.run(
-                    [
-                        sys.executable,
-                        "-m",
-                        "cytosim_mcp.native",
-                        str(spec.dimension),
-                        str(spec.seed),
-                    ],
-                    cwd=directory,
-                    stdout=out,
-                    stderr=err,
-                    timeout=120,
-                    check=False,
-                )
-            state["exit_code"] = result.returncode
-            diagnostic = _diagnostic(directory)
-            if result.returncode:
-                raise RuntimeError(
-                    f"Cytosim exited with code {result.returncode}. {diagnostic or 'See stderr.log.'}"
-                )
-            if diagnostic:
-                raise ValueError(f"Cytosim reported a problem. {diagnostic}")
-            for name in (*REPORTS, "objects.cmo", "properties.cmp", "messages.cmo"):
-                if not (directory / name).stat().st_size:
-                    raise ValueError(f"Empty native output {name}.")
-            times = [
-                i * spec.sample_interval_s
-                for i in range(1 + round(spec.duration_s / spec.sample_interval_s))
-            ]
-            with _render_lock:
-                from .native_results import generate_native_results
+    """Execute a prepared native model once, persisting failures and artifacts."""
+    return _execute_once(directory, _simulate_native, native=True)
 
-                metrics = generate_native_results(directory, times, spec.dimension)
-            state.update(
-                state="complete",
-                measurements=metrics,
-                artifacts=[*NATIVE_FILES, *metrics["artifacts"]],
-            )
-        except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as exc:
-            state.update(state="failed", error=str(exc))
-        state["finished_utc"] = datetime.now(UTC).isoformat()
-        _save(directory, state)
-        return state
+
+def _simulate_native(directory: Path, state: dict) -> None:
+    spec = NativeSpec.model_validate(state["model"])
+    config = native_config(spec).encode()
+    config_path = directory / "config.cym"
+    if config_path.is_symlink() or config_path.read_bytes() != config:
+        raise ValueError("Prepared configuration changed. Prepare a new run.")
+    if any(p.name not in {"config.cym", "manifest.json", ".lock"} for p in directory.iterdir()):
+        raise ValueError("Prepared directory contains unexpected files. Prepare a new run.")
+    exe, version = _binary(spec.dimension)
+    _record_engine(directory, state, exe, version, spec.seed)
+    with (
+        (directory / "stdout.log").open("xb") as out,
+        (directory / "stderr.log").open("xb") as err,
+    ):
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "cytosim_mcp.native",
+                str(spec.dimension),
+                str(spec.seed),
+            ],
+            cwd=directory,
+            stdout=out,
+            stderr=err,
+            timeout=120,
+            check=False,
+        )
+    state["exit_code"] = result.returncode
+    diagnostic = _diagnostic(directory)
+    if result.returncode:
+        raise RuntimeError(
+            f"Cytosim exited with code {result.returncode}. {diagnostic or 'See stderr.log.'}"
+        )
+    if diagnostic:
+        raise ValueError(f"Cytosim reported a problem. {diagnostic}")
+    for name in (*REPORTS, "objects.cmo", "properties.cmp", "messages.cmo"):
+        if not (directory / name).stat().st_size:
+            raise ValueError(f"Empty native output {name}.")
+    times = [
+        i * spec.sample_interval_s
+        for i in range(1 + round(spec.duration_s / spec.sample_interval_s))
+    ]
+    with _render_lock:
+        from .native_results import generate_native_results
+
+        metrics = generate_native_results(directory, times, spec.dimension)
+    state["measurements"] = metrics
+    state["artifacts"] = [*NATIVE_FILES, *metrics["artifacts"]]
 
 
 if __name__ == "__main__":
