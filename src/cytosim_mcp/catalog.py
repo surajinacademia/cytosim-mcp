@@ -343,6 +343,34 @@ def discover(
                 "The two actin contour lengths should sum to 4.8 µm.",
             }
         )
+        examples.append(
+            {
+                "category": "example",
+                "name": "Actin–myosin pinwheel",
+                "search_terms": "actomyosin ring pattern formation tangential filaments",
+                "evidence": "bundled runnable MCP example",
+                "assumptions": "Twelve free-ended filaments start tangent to a circle in 2D. "
+                "One myosin connects each pair of neighbors. Thermal noise and turnover are off.",
+                "example_arguments": {
+                    "spec": {
+                        "declarations": SKILL_DIR.joinpath("examples", "pinwheel.cym").read_text(
+                            encoding="utf-8"
+                        ),
+                        "dimension": 2,
+                        "duration_s": 2,
+                        "time_step_s": 0.002,
+                        "sample_interval_s": 0.04,
+                        "thermal_energy_pn_um": 0,
+                        "viscosity_pa_s": 0.04,
+                        "seed": 1047,
+                    }
+                },
+                "verify": "In points.txt, take the last point of each filament at each time. "
+                "Its distance from the origin, averaged over all filaments, should fall from "
+                "2.16 to 1.24 µm. Setting unloaded_speed to zero keeps it at 2.16 µm. "
+                "Expect 12 bridges throughout both runs.",
+            }
+        )
     rows = guides + [tool] + examples + _native_rows(dimension) + bindings
     counts = dict(sorted(Counter(row["category"] for row in rows).items()))
     category = category.lower().strip()

@@ -1,0 +1,41 @@
+% Fixed-length, free-ended filaments tangent to a circle of radius 1.2 um.
+% Adjacent filament centers are 30 degrees apart; all plus ends point counterclockwise.
+set space cell { shape = circle }
+new cell { radius = 5 }
+set fiber actin { activity = none; rigidity = 1; segmentation = 0.18 }
+new actin { length = 3.6; position = 1.2 0; direction = 0 1 }
+new actin { length = 3.6; position = 1.039230485 0.6; direction = -0.5 0.866025404 }
+new actin { length = 3.6; position = 0.6 1.039230485; direction = -0.866025404 0.5 }
+new actin { length = 3.6; position = 0 1.2; direction = -1 0 }
+new actin { length = 3.6; position = -0.6 1.039230485; direction = -0.866025404 -0.5 }
+new actin { length = 3.6; position = -1.039230485 0.6; direction = -0.5 -0.866025404 }
+new actin { length = 3.6; position = -1.2 0; direction = 0 -1 }
+new actin { length = 3.6; position = -1.039230485 -0.6; direction = 0.5 -0.866025404 }
+new actin { length = 3.6; position = -0.6 -1.039230485; direction = 0.866025404 -0.5 }
+new actin { length = 3.6; position = 0 -1.2; direction = 1 0 }
+new actin { length = 3.6; position = 0.6 -1.039230485; direction = 0.866025404 0.5 }
+new actin { length = 3.6; position = 1.039230485 -0.6; direction = 0.5 0.866025404 }
+
+set hand head {
+    activity = move
+    binding = 0, 0.04
+    unbinding = 0, inf
+    unloaded_speed = 0.65
+    stall_force = 3
+}
+set couple myosin { hand1 = head; hand2 = head; stiffness = 20; length = 0; diffusion = 0.5 }
+
+% Heads start at the intersection of adjacent tangents, 1.2*tan(15 degrees)
+% from each center in opposite directions along the two filaments.
+new myosin { attach1 = fiber1, 0.321539031, center; attach2 = fiber2, -0.321539031, center }
+new myosin { attach1 = fiber2, 0.321539031, center; attach2 = fiber3, -0.321539031, center }
+new myosin { attach1 = fiber3, 0.321539031, center; attach2 = fiber4, -0.321539031, center }
+new myosin { attach1 = fiber4, 0.321539031, center; attach2 = fiber5, -0.321539031, center }
+new myosin { attach1 = fiber5, 0.321539031, center; attach2 = fiber6, -0.321539031, center }
+new myosin { attach1 = fiber6, 0.321539031, center; attach2 = fiber7, -0.321539031, center }
+new myosin { attach1 = fiber7, 0.321539031, center; attach2 = fiber8, -0.321539031, center }
+new myosin { attach1 = fiber8, 0.321539031, center; attach2 = fiber9, -0.321539031, center }
+new myosin { attach1 = fiber9, 0.321539031, center; attach2 = fiber10, -0.321539031, center }
+new myosin { attach1 = fiber10, 0.321539031, center; attach2 = fiber11, -0.321539031, center }
+new myosin { attach1 = fiber11, 0.321539031, center; attach2 = fiber12, -0.321539031, center }
+new myosin { attach1 = fiber12, 0.321539031, center; attach2 = fiber1, -0.321539031, center }
