@@ -1,1 +1,1 @@
-"""Simulate a single filament with the local Cytosim engine."""
+"""Discover, simulate and visualize systems with the local Cytosim engine."""

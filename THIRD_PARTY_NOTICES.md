@@ -7,11 +7,12 @@ files with it. Users install the following dependencies independently.
 
 | Component checked | Use | Terms in the installed distribution |
 | --- | --- | --- |
-| Cytosim 1.0.5 | Simulates the filament and reports its length and coordinates | [GNU GPL version 3](licenses/Cytosim.txt). The source release and conda package declare `GPL-3.0-or-later`. |
+| Cytosim 1.0.5 | Runs the native simulation and produces reports. The reference installer downloads the unmodified source archive separately. | [GNU GPL version 3](licenses/Cytosim.txt). The source release and conda package declare `GPL-3.0-or-later`. |
 | MCP Python SDK 1.30.0 | Serves tools and images over the Model Context Protocol | [MIT, Anthropic, PBC](licenses/mcp.txt) |
 | Pydantic 2.14.4 | Validates the model specification | [MIT, Pydantic Services Inc. and individual contributors](licenses/pydantic.txt) |
 | Matplotlib 3.11.2 | Plots the length trace and filament geometry | [Matplotlib license and included component notices](licenses/matplotlib.txt), including the Matplotlib Development Team and John Hunter |
 | Pillow 12.3.0 | Encodes the simulation animation | [MIT-CMU and included component notices](licenses/Pillow.txt), including Secret Labs AB, Fredrik Lundh, Jeffrey A. Clark and contributors |
+| FFmpeg (optional external executable) | Encodes the native trajectory GIF as an H.264 MP4 when available | Terms depend on the build. The tested conda-forge FFmpeg 4.3.2 build `ha8417bf_0` declares `GPL-3.0-or-later` and includes libx264. [FFmpeg legal information](https://ffmpeg.org/legal.html) |
 
 The five license texts are verbatim copies from the tested distributions.
 Cytosim credits François J. Nédélec and collaborators. The conda-forge build
@@ -23,6 +24,8 @@ redistributing upstream components. For a distribution that includes a Cytosim
 executable, GPLv3 section 6 specifies how to provide its Corresponding Source.
 [Cytosim source release](https://pypi.org/project/cytosim/1.0.5/#files)
 and [conda-forge recipe](https://github.com/conda-forge/cytosim-feedstock/blob/main/recipe/meta.yaml).
+
+The wrapper ships its own usage notes and a generated index of identifiers, compile guards and source locations. Reference excerpts returned by the MCP come from the separately installed upstream archive and retain the upstream terms. The wrapper distribution includes neither the Cytosim archive nor the FFmpeg executable.
 
 ## Runtime inventory
 

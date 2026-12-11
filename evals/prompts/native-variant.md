@@ -1,0 +1,7 @@
+I want to compare plus-end and minus-end motors on exactly the same pair of actin tracks. Give me two standalone native Cytosim 1.0.5 object fragments, `base.cym` with plus-end motion and `edited.cym` with minus-end motion. Use your assigned trial folder. A 2D system and its space already exist; the operator handles stepping, seed and reporting. Include only the property definitions and object creation statements.
+
+Our naming convention is `actin` for the tracks, `grip` for a nonwalking head and `walk` for a stepping head. `link` connects two grips and `motor` connects two walkers. I need five motors and three links. Every complex diffuses at 0.5 µm²/s and has a spring constant of 15 pN/µm. All heads catch at 4/s within 0.04 µm and release at 0.8/s regardless of load. A walker stalls at 3 pN; its unloaded speed has magnitude 0.65 µm/s.
+
+Lay the tracks horizontally. The one centered at (0, 0) points in the positive x direction; the one centered at (0, 0.02 µm) has opposite polarity. Each has a fixed 2.4 µm contour, is free to move, has 0.2 µm target discretization and 0.08 pN µm² flexural rigidity. Keep other properties at engine defaults. In the second file reverse just the walking direction. Do not swap the tracks or change the head attachment kinetics.
+
+You may use shell or Python to write plain text. Use only the scientific reference explicitly given by the operator, if any. Do not run Cytosim, inspect unrelated files, or consult other agents. The operator grades the first submitted pair without feedback.

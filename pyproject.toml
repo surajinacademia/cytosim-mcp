@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "cytosim-mcp"
 version = "0.1.0"
-description = "Local MCP server for simulating and visualizing a single Cytosim filament"
+description = "Discover, run and visualize native Cytosim models through MCP"
 readme = "README.md"
 requires-python = ">=3.11"
 license = "BSD-3-Clause"
@@ -25,6 +25,10 @@ cytosim-mcp = "cytosim_mcp.server:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+namespaces = false
+
+[tool.setuptools.package-data]
+cytosim_mcp = ["native_index.json", "skills/cytosim-physics/SKILL.md", "skills/cytosim-physics/examples/*.cym"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

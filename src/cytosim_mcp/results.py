@@ -17,7 +17,9 @@ class _Frame:
     rows: list[tuple[float, ...]] = field(default_factory=list)
 
 
-def _read_report(path: Path, indices: tuple[int, ...], column_count: int) -> list[_Frame]:
+def _read_report(
+    path: Path, indices: tuple[int, ...], column_count: int, *, nullable: tuple[int, ...] = ()
+) -> list[_Frame]:
     frames: list[_Frame] = []
     current = None
     with path.open(encoding="utf-8") as stream:
@@ -51,7 +53,10 @@ def _read_report(path: Path, indices: tuple[int, ...], column_count: int) -> lis
                 row = tuple(float(fields[index]) for index in indices)
             except ValueError as exc:
                 raise ValueError(f"{path.name}:{line_number}: invalid report data") from exc
-            if not all(math.isfinite(value) for value in row):
+            if not all(
+                math.isfinite(value) or (index in nullable and math.isnan(value))
+                for index, value in zip(indices, row, strict=True)
+            ):
                 raise ValueError(f"{path.name}:{line_number}: nonfinite report data")
             current.rows.append(row)
     if current is not None:

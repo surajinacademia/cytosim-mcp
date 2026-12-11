@@ -1,0 +1,25 @@
+% Native declarations for prepare_native. The MCP adds time integration and reports.
+% A disk of radius 3 µm is the reference space. Both filaments have free ends.
+set space chamber { shape = circle }
+new chamber { radius = 3 }
+
+set fiber actin { activity = none; rigidity = 0.08; segmentation = 0.2 }
+new actin { length = 2.4; position = 0 0; direction = 1 0 }
+new actin { length = 2.4; position = 0 0.02; direction = -1 0 }
+
+% Attachment is prescribed at creation. Binding and detachment events are disabled.
+set hand motor_head {
+    activity = move
+    binding = 0, 0.04
+    unbinding = 0, inf
+    unloaded_speed = 0.65
+    stall_force = 3
+}
+set couple myosin {
+    hand1 = motor_head
+    hand2 = motor_head
+    stiffness = 15
+    length = 0
+    diffusion = 0.5
+}
+new myosin { attach1 = fiber1, 0, center; attach2 = fiber2, 0, center }

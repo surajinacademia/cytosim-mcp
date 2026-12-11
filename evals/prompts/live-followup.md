@@ -1,0 +1,1 @@
+For item 2, I accept the numerical tolerance the server requires at zero thermal energy. Please run that prepared case. Give me its run ID, the number of saved frames, the measured contour-length range, and the returned data and animation paths. Use the same connection and trial directory as before.

@@ -1,5 +1,6 @@
 import asyncio
 import base64
+import csv
 import fcntl
 import json
 import os
@@ -58,8 +59,85 @@ async def _stdio_run(root: Path):
         ClientSession(reader, writer) as client,
     ):
         await client.initialize()
+        resources = await client.list_resources()
+        overview = next(
+            resource
+            for resource in resources.resources
+            if str(resource.uri) == "cytosim://capabilities"
+        )
+        doc = await client.read_resource(overview.uri)
+        overview_data = json.loads(doc.contents[0].text)
+        assert overview_data["reference"]["tool"] == "read_reference"
+        skill = await client.read_resource(overview_data["skill"])
+        assert skill.contents[0].mimeType == "text/markdown"
         tools = await client.list_tools()
-        assert {tool.name for tool in tools.tools} == {"prepare", "run", "status", "report"}
+        spec = next(tool for tool in tools.tools if tool.name == "prepare_native").inputSchema
+        assert "declarations" in spec["properties"]["spec"]["properties"]
+        misplaced = await client.call_tool("prepare", {"spec": {}, "seed": 77})
+        assert misplaced.isError and "inside spec" in misplaced.content[0].text
+        assert {tool.name for tool in tools.tools} == {
+            "discover",
+            "read_reference",
+            "prepare_native",
+            "prepare",
+            "run",
+            "status",
+            "report",
+            "read_run",
+        }
+        catalog = await client.call_tool("discover", {"query": "prebound", "limit": 1})
+        assert not catalog.isError
+        assert catalog.structuredContent["build"]["dimension"] == 2
+        assert "attach1" in catalog.structuredContent["items"][0]["syntax"]
+        surface = await client.call_tool("discover", {"category": "execution", "dimension": 2})
+        assert "circle" in surface.structuredContent["space_shapes"]
+        assert "disc" not in surface.structuredContent["space_shapes"]
+        found = await client.call_tool(
+            "discover", {"query": "myosin bridge", "category": "example"}
+        )
+        arguments = found.structuredContent["items"][0]["example_arguments"]
+        declarations = await client.read_resource("cytosim://skill/examples/actin-myosin.cym")
+        assert declarations.contents[0].text == arguments["spec"]["declarations"]
+        native = await client.call_tool("prepare_native", arguments)
+        assert not native.isError, native.content
+        native_arg = {"run_id": native.structuredContent["run_id"]}
+        native_run = await client.call_tool("run", native_arg)
+        assert not native_run.isError, native_run.content
+        movie = await client.call_tool("report", native_arg)
+        assert not movie.isError, movie.content[:1]
+        measured = movie.structuredContent["measurements"]
+        assert measured["frame_count"] == 11
+        assert measured["initial_bridges_by_species"]["myosin"] == 1
+        assert measured["final_bridges_by_species"]["myosin"] == 1
+        couples = await client.call_tool(
+            "read_run", {**native_arg, "name": "couples.txt", "limit": 200}
+        )
+        motors = [
+            line.split()
+            for line in couples.structuredContent["lines"]
+            if line.strip() and not line.lstrip().startswith("%")
+        ]
+        assert len(motors) == 11
+        for row in motors:
+            assert {row[5], row[7]} == {"1", "2"}
+        assert all(float(motors[-1][i]) > float(motors[0][i]) for i in (6, 8))
+        assert [item.mimeType for item in movie.content[1:]] == ["image/png", "image/gif"]
+        data = await client.call_tool(
+            "read_run", {**native_arg, "name": "measurements.csv", "limit": 1}
+        )
+        assert data.structuredContent["lines"][0].startswith("time_s,")
+        assert data.structuredContent["next_offset"] == 1
+        table = await client.call_tool("read_run", {**native_arg, "name": "measurements.csv"})
+        actin_rows = [
+            row
+            for row in csv.DictReader(table.structuredContent["lines"])
+            if row["species"] == "actin"
+        ]
+        assert len(actin_rows) == 11
+        assert all(
+            row["count"] == "2" and float(row["total_contour_length_um"]) == pytest.approx(4.8)
+            for row in actin_rows
+        )
         invalid = await client.call_tool("prepare", {"spec": {"number_of_filaments": 2}})
         assert invalid.isError
         edited = await client.call_tool("prepare", {"spec": {}})
