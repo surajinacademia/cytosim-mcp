@@ -367,8 +367,7 @@ def discover(
                 },
                 "verify": "In points.txt, take the last point of each filament at each time. "
                 "Its distance from the origin, averaged over all filaments, should fall from "
-                "2.16 to 1.24 µm. Setting unloaded_speed to zero keeps it at 2.16 µm. "
-                "Expect 12 bridges throughout both runs.",
+                "2.16 to 1.24 µm. Expect 12 motor bridges in all 51 frames.",
             }
         )
     rows = guides + [tool] + examples + _native_rows(dimension) + bindings

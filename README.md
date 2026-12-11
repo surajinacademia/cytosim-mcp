@@ -2,11 +2,11 @@
 
 Describe a cytoskeletal system and your agent can run it in [Cytosim](https://gitlab.com/f-nedelec/cytosim). This Model Context Protocol (MCP) server lets the agent look up the physics supported by your installation, generate a native `config.cym`, and show you the simulated motion and measurements.
 
-> Arrange twelve actin filaments around a ring. Connect each neighbor with a myosin motor. What happens to the plus ends when the motors walk? Show the same ring with the motors switched off.
+> Arrange twelve actin filaments around a ring. Link each pair of neighbors with myosin and show me how the pattern changes as the motors walk.
 
-![Two Cytosim trajectories at the same scale. Walking myosin pulls the actin plus ends inward into a pinwheel. The ring with stationary myosin keeps its initial shape.](docs/images/pinwheel.gif)
+![A single ring of actin filaments opens into a pinwheel as myosin walks toward the plus ends.](docs/images/pinwheel.gif)
 
-Both rings start with the same twelve crossings linked by myosin. Over 2 simulated seconds, walking motors bring the actin plus ends closer to the center. Their mean distance falls from **2.16 to 1.24 µm**. With motor speed set to zero it stays at **2.16 µm**. This original example uses a prescribed starting ring, free filament ends and zero thermal noise. [Watch the MP4](docs/images/pinwheel.mp4) · [Model declarations](src/cytosim_mcp/skills/cytosim-physics/examples/pinwheel.cym)
+Actin filaments are turquoise, myosin motors are gold, and pink marks the plus ends. Over 2 simulated seconds, the plus ends move inward from a mean radius of **2.16 to 1.24 µm**. [Watch the MP4](docs/images/pinwheel.mp4) · [Model declarations](src/cytosim_mcp/skills/cytosim-physics/examples/pinwheel.cym)
 
 ## Install and connect
 
@@ -35,7 +35,7 @@ Add the server to your MCP client's stdio configuration, replace both paths with
 
 Paste the ring prompt above into your connected client. The agent can call `discover` with `{"query":"pinwheel","category":"example","dimension":2}` to get the runnable settings and expected measurements. The bundled skill at `cytosim://skill` helps the agent map other physics questions to Cytosim objects and check the results. [Companion skill](src/cytosim_mcp/skills/cytosim-physics/SKILL.md)
 
-To reproduce the side-by-side movie, put FFmpeg with the `libx264` encoder on your path and run the command below. It executes both simulations through MCP and saves the GIF, MP4, per-frame distances and native runs under `runs/pinwheel/`.
+To reproduce the movie, put FFmpeg with the `libx264` encoder on your path and run the command below. It runs the simulation through MCP and saves the GIF, MP4, per-frame distances and native trajectory under `runs/pinwheel/`.
 
 ```sh
 ./.runtime/bin/python -m examples.pinwheel
