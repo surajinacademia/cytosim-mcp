@@ -14,9 +14,18 @@ files with it. Users install the following dependencies independently.
 | Pillow 12.3.0 | Encodes the simulation animation | [MIT-CMU and included component notices](licenses/Pillow.txt), including Secret Labs AB, Fredrik Lundh, Jeffrey A. Clark and contributors |
 | FFmpeg (optional external executable) | Encodes the native trajectory GIF as an H.264 MP4 when available | Terms depend on the build. The tested conda-forge FFmpeg 4.3.2 build `ha8417bf_0` declares `GPL-3.0-or-later` and includes libx264. [FFmpeg legal information](https://ffmpeg.org/legal.html) |
 
+## Cytosim developers
+
+The [Cytosim 1.0.5 contributors](https://pypi.org/project/cytosim/1.0.5/#contributors)
+are François J. Nédélec, Dietrich Foethke, Cleopatra Kozlowski, Elizabeth
+Loughlin, Ludovic Brun, Beat Rupp, Jonathan Ward, Antonio Politi, Andre-Claude
+Clapson, Jamie-Li Rickman, Gaelle Letort, Maud Formanek, Manuel Lera-Ramirez,
+Serge Dmitrieff and Julio Belmonte.
+
+## Source and license texts
+
 The five license texts are verbatim copies from the tested distributions.
-Cytosim credits François J. Nédélec and collaborators. The conda-forge build
-used the 1.0.5 source archive with SHA-256
+The conda-forge build used the 1.0.5 source archive with SHA-256
 `8fc262040ebb6a3589a4ba858e9351500912f78e5fec2236a19f4a75a60de454`.
 Its `setup.py` declares GPL version 3 or later, and its `LICENSE.txt` matches
 the one installed by conda-forge. Retain upstream copyright notices when

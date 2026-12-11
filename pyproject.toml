@@ -23,6 +23,9 @@ dev = ["pytest>=8", "build>=1.2", "ruff"]
 [project.scripts]
 cytosim-mcp = "cytosim_mcp.server:main"
 
+[tool.setuptools]
+include-package-data = false
+
 [tool.setuptools.packages.find]
 where = ["src"]
 namespaces = false

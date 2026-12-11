@@ -1,16 +1,20 @@
 # Cytosim MCP
 
-Describe a cytoskeletal system and your agent can run it in [Cytosim](https://gitlab.com/f-nedelec/cytosim). This Model Context Protocol (MCP) server lets the agent look up the physics supported by your installation, generate a native `config.cym`, and show you the simulated motion and measurements.
+This MCP lets you use [Cytosim](https://gitlab.com/f-nedelec/cytosim). It generates `config.cym`, runs the simulation and shows you the result.
 
-> Arrange twelve actin filaments around a ring. Link each pair of neighbors with myosin and show me how the pattern changes as the motors walk.
+> “Arrange twelve actin filaments around a ring. Link each pair of neighbors with myosin and show me how the pattern changes as the motors walk.”
 
 ![A single ring of actin filaments opens into a pinwheel as myosin walks toward the plus ends.](docs/images/pinwheel.gif)
 
-Actin filaments are turquoise, myosin motors are gold, and pink marks the plus ends. Over 2 simulated seconds, the plus ends move inward from a mean radius of **2.16 to 1.24 µm**. [Watch the MP4](docs/images/pinwheel.mp4) · [Model declarations](src/cytosim_mcp/skills/cytosim-physics/examples/pinwheel.cym)
+*Actin filaments are turquoise, myosin motors are gold and plus ends are pink.*
+
+[Video](docs/images/pinwheel.mp4) · [Model](src/cytosim_mcp/skills/cytosim-physics/examples/pinwheel.cym)
 
 ## Install and connect
 
-From the checkout on macOS or Linux, install Cytosim, the MCP server and the matching source reference.
+You can point your agent to this repository and ask it to install the MCP, or follow the steps below.
+
+On macOS or Linux, run these commands from the repository folder.
 
 ```sh
 conda create --yes --override-channels -c conda-forge --prefix ./.runtime python=3.11 cytosim=1.0.5 pip
@@ -18,7 +22,7 @@ conda create --yes --override-channels -c conda-forge --prefix ./.runtime python
 ./.runtime/bin/python -m cytosim_mcp.catalog --install-reference
 ```
 
-Add the server to your MCP client's stdio configuration, replace both paths with your checkout's absolute paths, and reconnect.
+Add this to your MCP client’s configuration. Replace both paths with your own absolute paths and reconnect.
 
 ```json
 {
@@ -31,18 +35,20 @@ Add the server to your MCP client's stdio configuration, replace both paths with
 }
 ```
 
-## Try it
+## Example
 
-Paste the ring prompt above into your connected client. The agent can call `discover` with `{"query":"pinwheel","category":"example","dimension":2}` to get the runnable settings and expected measurements. The bundled skill at `cytosim://skill` helps the agent map other physics questions to Cytosim objects and check the results. [Companion skill](src/cytosim_mcp/skills/cytosim-physics/SKILL.md)
-
-To reproduce the movie, put FFmpeg with the `libx264` encoder on your path and run the command below. It runs the simulation through MCP and saves the GIF, MP4, per-frame distances and native trajectory under `runs/pinwheel/`.
+Give your agent the prompt above. To make the video yourself, run the command below with FFmpeg and `libx264` installed.
 
 ```sh
 ./.runtime/bin/python -m examples.pinwheel
 ```
 
-For a simpler starting point, ask *“Simulate a 5 µm flexible filament for one second. Show me how it bends and plot its contour length over time.”* The native runner also accepts multi-object declarations in 2D and 3D. [Tools, supported inputs and outputs](docs/reference.md) · [Cross-client tests](evals/README.md)
+The results are in `runs/pinwheel/`.
 
-## License
+[Companion skill](src/cytosim_mcp/skills/cytosim-physics/SKILL.md) · [Tools](docs/reference.md) · [Tests](evals/README.md)
 
-The wrapper and original examples use BSD-3-Clause. Cytosim is installed separately under its own license. [License](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
+## Credits and license
+
+Cytosim was developed by François J. Nédélec, Dietrich Foethke, Cleopatra Kozlowski and [the other Cytosim contributors](THIRD_PARTY_NOTICES.md#cytosim-developers).
+
+Cytosim MCP uses [BSD-3-Clause](LICENSE). Cytosim 1.0.5 uses [GPL-3.0-or-later](licenses/Cytosim.txt). [Third-party notices](THIRD_PARTY_NOTICES.md)
